@@ -1,0 +1,6 @@
+{
+  "name": "VYRA — Encrypted Messaging & Advanced Search",
+  "description": "Production-oriented VYRA messaging application with an integrated, privacy-preserving global search engine featuring Arabic & English normalization and client-side E2EE full-text indexing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

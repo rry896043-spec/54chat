@@ -1,0 +1,191 @@
+{
+  "entities": {
+    "PublicUser": {
+      "title": "PublicUser",
+      "description": "Publicly discoverable VYRA user profile metadata without PII (email/phone excluded).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-z0-9_]+$" },
+        "bio": { "type": "string", "maxLength": 240 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "verified": { "type": "boolean" },
+        "publicProfileUrl": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "username", "bio", "avatarUrl", "verified", "publicProfileUrl", "createdAt", "updatedAt"]
+    },
+    "PrivateUserInfo": {
+      "title": "PrivateUserInfo",
+      "description": "Strictly owner-only PII and device encryption fingerprint metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "keyFingerprint": { "type": "string", "maxLength": 128 },
+        "deviceLabel": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "keyFingerprint", "deviceLabel", "updatedAt"]
+    },
+    "DeviceSyncRecord": {
+      "title": "DeviceSyncRecord",
+      "description": "Encrypted key-envelope sync state for the owner's own authorized devices (never plaintext indexes or queries).",
+      "type": "object",
+      "properties": {
+        "deviceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "deviceName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "indexVersion": { "type": "number" },
+        "encryptedKeyEnvelope": { "type": "string", "maxLength": 4096 },
+        "envelopeIv": { "type": "string", "maxLength": 64 },
+        "syncedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deviceId", "ownerId", "deviceName", "indexVersion", "encryptedKeyEnvelope", "envelopeIv", "syncedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private DM, Group, or Public Channel conversation metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["direct", "group", "channel"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 400 },
+        "username": { "type": "string", "maxLength": 40 },
+        "visibility": { "type": "string", "enum": ["private", "public"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberIds": { "type": "array" },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "verified": { "type": "boolean" },
+        "isEncrypted": { "type": "boolean" },
+        "encryptedKeyBundle": { "type": "string", "maxLength": 2048 },
+        "lastActivityAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "type", "title", "description", "username", "visibility", "ownerId", "memberIds", "avatarUrl", "verified", "isEncrypted", "encryptedKeyBundle", "lastActivityAt", "createdAt", "updatedAt"]
+    },
+    "ConversationMember": {
+      "title": "ConversationMember",
+      "description": "Explicit membership record for Master Gate role-based authorization.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["owner", "admin", "member"] },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "displayName", "joinedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Message document. For E2EE conversations, ciphertext and iv hold AES-GCM encrypted payloads and publicText MUST be empty.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "senderAvatarUrl": { "type": "string", "maxLength": 500 },
+        "messageType": { "type": "string", "enum": ["text", "image", "video", "audio", "voice", "document", "link"] },
+        "isEncrypted": { "type": "boolean" },
+        "ciphertext": { "type": "string", "maxLength": 16384 },
+        "iv": { "type": "string", "maxLength": 64 },
+        "integrityMac": { "type": "string", "maxLength": 128 },
+        "publicText": { "type": "string", "maxLength": 4000 },
+        "attachmentName": { "type": "string", "maxLength": 180 },
+        "attachmentMime": { "type": "string", "maxLength": 100 },
+        "attachmentSize": { "type": "number" },
+        "attachmentUrl": { "type": "string", "maxLength": 500 },
+        "attachmentDurationSec": { "type": "number" },
+        "linkUrl": { "type": "string", "maxLength": 500 },
+        "linkTitle": { "type": "string", "maxLength": 160 },
+        "linkDescription": { "type": "string", "maxLength": 320 },
+        "isPinned": { "type": "boolean" },
+        "savedBy": { "type": "array" },
+        "isDeleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "conversationId", "senderId", "senderName", "senderAvatarUrl", "messageType", "isEncrypted", "ciphertext", "iv", "integrityMac", "publicText", "attachmentName", "attachmentMime", "attachmentSize", "attachmentUrl", "attachmentDurationSec", "linkUrl", "linkTitle", "linkDescription", "isPinned", "savedBy", "isDeleted", "createdAt", "updatedAt"]
+    },
+    "CallRecord": {
+      "title": "CallRecord",
+      "description": "Metadata-only call history visible strictly to authorized participants (never call audio/video content).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "callType": { "type": "string", "enum": ["voice", "video", "group"] },
+        "direction": { "type": "string", "enum": ["incoming", "outgoing", "missed"] },
+        "status": { "type": "string", "enum": ["completed", "missed", "declined"] },
+        "initiatorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantIds": { "type": "array" },
+        "participantNames": { "type": "array" },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "durationSec": { "type": "number" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "conversationId", "title", "callType", "direction", "status", "initiatorId", "participantIds", "participantNames", "avatarUrl", "durationSec", "startedAt", "createdAt"]
+    },
+    "Bot": {
+      "title": "Bot",
+      "description": "VYRA Bot Studio record with public commands and category.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 40, "pattern": "^[a-z0-9_]+$" },
+        "description": { "type": "string", "maxLength": 320 },
+        "category": { "type": "string", "maxLength": 48 },
+        "commands": { "type": "array" },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "verified": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "username", "description", "category", "commands", "avatarUrl", "verified", "visibility", "ownerId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PublicUser" },
+      "description": "Public discoverable profile metadata without PII."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/PrivateUserInfo" },
+      "description": "Owner-only PII and device fingerprint."
+    },
+    "/users/{userId}/syncState/{deviceId}": {
+      "schema": { "$ref": "#/entities/DeviceSyncRecord" },
+      "description": "Owner-only encrypted key-envelope sync across authorized devices."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Direct, group, and channel conversation metadata."
+    },
+    "/conversations/{conversationId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/ConversationMember" },
+      "description": "Explicit membership roles for Master Gate enforcement."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Encrypted message payloads for E2EE chats and plaintext posts for public channels."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallRecord" },
+      "description": "Authorized call metadata accessible only to call participants."
+    },
+    "/bots/{botId}": {
+      "schema": { "$ref": "#/entities/Bot" },
+      "description": "Bot Studio public/owned bots and command directory."
+    }
+  }
+}

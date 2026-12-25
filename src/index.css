@@ -1,0 +1,39 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  [dir="rtl"] {
+    font-family: var(--font-arabic);
+  }
+}
+
+/* Highlight flash when navigating directly to a matched message */
+@keyframes vyra-message-flash {
+  0% {
+    background-color: rgba(14, 165, 233, 0.28);
+  }
+  65% {
+    background-color: rgba(14, 165, 233, 0.14);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.vyra-flash-highlight {
+  animation: vyra-message-flash 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
